@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Módulo 2 · Notación sigma, sumas de Riemann e integral definida</title>
+  <style>
+    :root{
+      --bg:#020617;
+      --panel:#0b1220;
+      --card:#111827;
+      --accent:#22c55e;
+      --accent-soft:#4ade80;
+      --info:#38bdf8;
+      --warn:#f59e0b;
+      --danger:#f87171;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --border:#243244;
+      --mono:"JetBrains Mono","Fira Code",monospace;
+      --radius:14px;
+      --shadow:0 18px 42px rgba(2,6,23,.55);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:radial-gradient(circle at top left,#1e293b 0,#020617 55%);
+      color:var(--text);
+      min-height:100vh;
+    }
+    #konrad-rail{
+      position:fixed;inset:0;pointer-events:none;z-index:-1;
+      background:
+        linear-gradient(120deg,rgba(34,197,94,.08),transparent 55%),
+        radial-gradient(circle at 10% 15%,rgba(52,211,153,.15),transparent 60%),
+        radial-gradient(circle at 88% 82%,rgba(56,189,248,.12),transparent 65%);
+      opacity:.95;
+    }
+    .container{max-width:1360px;margin:0 auto;padding:22px 16px 36px}
+    header{
+      display:flex;align-items:center;gap:14px;margin-bottom:18px;
+      background:linear-gradient(180deg,rgba(15,23,42,.86),rgba(15,23,42,.72));
+      border:1px solid rgba(148,163,184,.28);
+      box-shadow:var(--shadow);border-radius:18px;padding:14px 16px;
+      backdrop-filter: blur(10px);
+    }
+    header img{height:54px;background:#fff;border-radius:10px;padding:5px 6px}
+    header h1{font-size:1.12rem;font-weight:700;line-height:1.2}
+    header p{font-size:.84rem;color:var(--muted);margin-top:4px}
+    .tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.12);color:var(--accent-soft);font-size:.74rem;font-weight:600;margin-top:6px}
+    .layout{display:grid;grid-template-columns:360px 1fr;gap:16px}
+    @media(max-width:1024px){.layout{grid-template-columns:1fr}}
+    .stack{display:grid;gap:16px}
+    .card{
+      background:linear-gradient(180deg,rgba(11,18,32,.96),rgba(2,6,23,.96));
+      border:1px solid rgba(148,163,184,.22);
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+      padding:14px;
+    }
+    .card h2{font-size:1rem;margin-bottom:8px}
+    .card h3{font-size:.88rem;margin-bottom:6px}
+    .muted{color:var(--muted)}
+    .small{font-size:.77rem;line-height:1.5}
+    .mono{font-family:var(--mono)}
+    .equation{font-family:var(--mono);font-size:.95rem;background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.16);border-radius:12px;padding:10px 12px;display:block;line-height:1.55;overflow:auto}
+    .grid-main{display:grid;grid-template-columns:1.25fr .95fr;gap:16px}
+    @media(max-width:1100px){.grid-main{grid-template-columns:1fr}}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .full{grid-column:1/-1}
+    label{display:block;font-size:.76rem;color:var(--muted);margin-bottom:4px}
+    input,select,button{font:inherit}
+    input,select{
+      width:100%;padding:9px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.32);
+      background:#020617;color:var(--text);font-size:.88rem;
+    }
+    input:focus,select:focus{outline:none;border-color:var(--accent-soft);box-shadow:0 0 0 3px rgba(74,222,128,.12)}
+    input[type=range]{padding:0;background:transparent;border:none;box-shadow:none}
+    .range-wrap{display:grid;gap:6px}
+    .range-meta{display:flex;justify-content:space-between;font-size:.74rem;color:var(--muted)}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    button{
+      border:none;border-radius:999px;padding:9px 14px;cursor:pointer;font-size:.84rem;
+      display:inline-flex;align-items:center;justify-content:center;gap:8px
+    }
+    .primary{background:linear-gradient(135deg,var(--accent),var(--accent-soft));color:#052e16;font-weight:700}
+    .ghost{background:transparent;border:1px solid rgba(148,163,184,.38);color:var(--text)}
+    .secondary{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.25);color:#bae6fd}
+    .metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px}
+    @media(max-width:1200px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:720px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .metric{background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.14);border-radius:12px;padding:10px}
+    .metric span{display:block;font-size:.72rem;color:var(--muted);margin-bottom:5px}
+    .metric strong{font-size:1rem}
+    canvas{width:100%;height:420px;background:#020617;border-radius:12px;border:1px solid rgba(148,163,184,.16)}
+    .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+    .legend div{display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--muted)}
+    .swatch{width:12px;height:12px;border-radius:999px;display:inline-block}
+    .feedback{margin-top:12px;border-radius:12px;padding:12px;border:1px solid rgba(148,163,184,.18);background:rgba(15,23,42,.82);min-height:98px;line-height:1.55}
+    .feedback.ok{border-color:rgba(74,222,128,.55);background:rgba(34,197,94,.1)}
+    .feedback.warn{border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.08)}
+    .feedback.info{border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.08)}
+    .pill{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:.72rem;background:rgba(56,189,248,.12);color:#bae6fd}
+    .teach{display:grid;gap:8px;margin-top:8px}
+    .teach li{margin-left:18px;color:var(--muted);font-size:.8rem;line-height:1.45}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:760px){.two-col{grid-template-columns:1fr}}
+    table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px}
+    th,td{padding:8px 10px;border-bottom:1px solid rgba(148,163,184,.12);text-align:left}
+    th{color:#bae6fd;font-weight:600;background:rgba(56,189,248,.06)}
+    .note{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2)}
+    .footer-note{margin-top:12px;font-size:.72rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div id="konrad-rail" aria-hidden="true"></div>
+  <div class="container">
+    <header>
+      <img src="https://www.konradlorenz.edu.co/wp-content/themes/andreco/images/logo-konrad.png" alt="Logo Konrad Lorenz">
+      <div>
+        <h1>Módulo 2 · Técnicas de integración, integral definida y aplicaciones de la integral</h1>
+        <p>Temática 1 · Notación sigma, sumas especiales, sumas de Riemann e integral definida con valor promedio.</p>
+        <span class="tag">Simulador institucional · Cálculo 2</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="stack">
+        <section class="card">
+          <h2>Configura la exploración</h2>
+          <p class="small muted">Este simulador conecta cuatro ideas: notación sigma, suma de Riemann, integral definida y valor promedio de una función.</p>
+          <div class="form-grid" style="margin-top:10px">
+            <div class="full">
+              <label for="funcSelect">Función</label>
+              <select id="funcSelect">
+                <option value="linear">f(x) = x</option>
+                <option value="quadratic">f(x) = x²</option>
+                <option value="shifted">f(x) = x + 1</option>
+                <option value="sin">f(x) = sin(x)</option>
+                <option value="exp">f(x) = e^x</option>
+              </select>
+            </div>
+            <div>
+              <label for="aInput">Límite inferior a</label>
+              <input id="aInput" type="number" step="0.1" value="0">
+            </div>
+            <div>
+              <label for="bInput">Límite superior b</label>
+              <input id="bInput" type="number" step="0.1" value="2">
+            </div>
+            <div class="full range-wrap">
+              <label for="nRange">Número de subintervalos n</label>
+              <input id="nRange" type="range" min="2" max="80" step="1" value="8">
+              <div class="range-meta"><span>Partición</span><strong id="nValue">8</strong></div>
+            </div>
+            <div class="full">
+              <label for="methodSelect">Punto de muestreo</label>
+              <select id="methodSelect">
+                <option value="left">Extremo izquierdo</option>
+                <option value="right">Extremo derecho</option>
+                <option value="mid">Punto medio</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="primary" id="applyBtn">Actualizar simulación</button>
+            <button class="ghost" id="presetBtn">Cargar intervalo sugerido</button>
+          </div>
+          <div class="note small">
+            <strong>Lectura rápida:</strong> al aumentar <span class="mono">n</span>, el ancho <span class="mono">Δx</span> disminuye y la aproximación por rectángulos tiende a acercarse al valor de la integral definida.
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Sumas especiales</h2>
+          <p class="small muted">Estas fórmulas aparecen cuando una suma de Riemann se desarrolla de forma algebraica, sobre todo para potencias simples.</p>
+          <div class="form-grid" style="margin-top:10px">
+            <div>
+              <label for="specialSelect">Selecciona la suma</label>
+              <select id="specialSelect">
+                <option value="one">Σ 1</option>
+                <option value="i">Σ i</option>
+                <option value="i2">Σ i²</option>
+                <option value="i3">Σ i³</option>
+              </select>
+            </div>
+            <div class="range-wrap">
+              <label for="specialN">Valor de n</label>
+              <input id="specialN" type="range" min="1" max="50" step="1" value="10">
+              <div class="range-meta"><span>Tamaño</span><strong id="specialNValue">10</strong></div>
+            </div>
+          </div>
+          <div id="specialFormula" class="equation" style="margin-top:10px"></div>
+          <table>
+            <thead>
+              <tr>
+                <th>Notación</th>
+                <th>Fórmula cerrada</th>
+                <th>Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="specialSigma"></td>
+                <td id="specialClosed"></td>
+                <td id="specialValue"></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <h2>Claves didácticas</h2>
+          <ul class="teach">
+            <li>La notación sigma compacta una suma larga y ordenada.</li>
+            <li>Una suma de Riemann agrega áreas de rectángulos con base <span class="mono">Δx</span> y altura <span class="mono">f(x_i*)</span>.</li>
+            <li>La integral definida surge como límite de esas sumas cuando la partición se refina.</li>
+            <li>El valor promedio se obtiene dividiendo el área acumulada entre la longitud del intervalo.</li>
+          </ul>
+          <div class="footer-note">Sugerencia: El estudiante debe comparar izquierda, derecha y punto medio para discutir sobreestimación y subestimación.</div>
+        </section>
+      </aside>
+
+      <main class="stack">
+        <section class="card">
+          <div class="grid-main">
+            <div>
+              <h2>Curva, rectángulos y valor promedio</h2>
+              <p class="small muted">La línea horizontal azul representa el valor promedio de la función en el intervalo actual.</p>
+              <canvas id="plot" width="900" height="520" aria-label="Gráfica de la función con rectángulos de Riemann"></canvas>
+              <div class="legend">
+                <div><span class="swatch" style="background:#4ade80"></span> Función f(x)</div>
+                <div><span class="swatch" style="background:#f59e0b"></span> Rectángulos de Riemann</div>
+                <div><span class="swatch" style="background:#38bdf8"></span> Valor promedio</div>
+                <div><span class="swatch" style="background:#64748b"></span> Ejes</div>
+              </div>
+            </div>
+
+            <div>
+              <h2>Expresión sigma e interpretación</h2>
+              <div id="sigmaGeneral" class="equation"></div>
+              <div id="sigmaExpanded" class="equation" style="margin-top:10px"></div>
+              <div id="riemannFeedback" class="feedback info"></div>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric"><span>Δx</span><strong id="metricDx">0</strong></div>
+            <div class="metric"><span>Suma de Riemann</span><strong id="metricApprox">0</strong></div>
+            <div class="metric"><span>Integral exacta</span><strong id="metricExact">0</strong></div>
+            <div class="metric"><span>Error absoluto</span><strong id="metricError">0</strong></div>
+            <div class="metric"><span>Valor promedio</span><strong id="metricAverage">0</strong></div>
+            <div class="metric"><span>Longitud b-a</span><strong id="metricLength">0</strong></div>
+          </div>
+        </section>
+
+        <section class="card two-col">
+          <div>
+            <h2>Del área aproximada a la integral definida</h2>
+            <div id="integralBlock" class="equation"></div>
+            <div class="note small">
+              <strong>Idea central:</strong> la integral definida puede entenderse como el límite de sumas de Riemann. Cuando los subintervalos se vuelven más finos, la aproximación mejora.
+            </div>
+          </div>
+          <div>
+            <h2>Valor promedio de la función</h2>
+            <div id="averageBlock" class="equation"></div>
+            <div id="averageFeedback" class="feedback info"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Explora y practica</h2>
+          <p class="small muted">Usa esta guía como secuencia de trabajo con estudiantes.</p>
+          <div class="two-col" style="margin-top:10px">
+            <div>
+              <h3>Pistas de observación</h3>
+              <ul class="teach">
+                <li>¿Qué pasa con la aproximación cuando aumentas <span class="mono">n</span>?</li>
+                <li>¿Qué método parece más preciso para esta función y este intervalo?</li>
+                <li>¿La suma elegida sobreestima o subestima el área neta?</li>
+                <li>¿La recta del valor promedio queda por encima o por debajo de parte de la curva?</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Mini-reto automático</h3>
+              <div id="challengeText" class="equation"></div>
+              <div class="row" style="margin-top:10px">
+                <button class="secondary" data-answer="left">Izquierda</button>
+                <button class="secondary" data-answer="right">Derecha</button>
+                <button class="secondary" data-answer="mid">Punto medio</button>
+                <button class="ghost" id="newChallenge">Nuevo reto</button>
+              </div>
+              <div id="challengeFeedback" class="feedback info" style="margin-top:10px"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const functions = {
+    linear: {
+      label: 'f(x) = x',
+      f: x => x,
+      F: x => 0.5 * x * x,
+      defaultA: 0,
+      defaultB: 2,
+      sigmaHint: 'Con x_i* = a + α_i·Δx, esta suma usa valores lineales de x.'
+    },
+    quadratic: {
+      label: 'f(x) = x²',
+      f: x => x * x,
+      F: x => (x ** 3) / 3,
+      defaultA: 0,
+      defaultB: 2,
+      sigmaHint: 'Aquí suelen aparecer sumas de cuadrados al desarrollar la expresión de forma simbólica.'
+    },
+    shifted: {
+      label: 'f(x) = x + 1',
+      f: x => x + 1,
+      F: x => 0.5 * x * x + x,
+      defaultA: 0,
+      defaultB: 3,
+      sigmaHint: 'Esta función mezcla una parte lineal y una constante, por eso combina Σi y Σ1.'
+    },
+    sin: {
+      label: 'f(x) = sin(x)',
+      f: x => Math.sin(x),
+      F: x => -Math.cos(x),
+      defaultA: 0,
+      defaultB: 3.1416,
+      sigmaHint: 'Aunque no se expande con sumas especiales sencillas, sí se aproxima muy bien con particiones finas.'
+    },
+    exp: {
+      label: 'f(x) = e^x',
+      f: x => Math.exp(x),
+      F: x => Math.exp(x),
+      defaultA: 0,
+      defaultB: 1,
+      sigmaHint: 'La función exponencial crece rápido, así que el error puede notarse más con n pequeños.'
+    }
+  };
+
+  const els = {
+    funcSelect: document.getElementById('funcSelect'),
+    aInput: document.getElementById('aInput'),
+    bInput: document.getElementById('bInput'),
+    nRange: document.getElementById('nRange'),
+    nValue: document.getElementById('nValue'),
+    methodSelect: document.getElementById('methodSelect'),
+    applyBtn: document.getElementById('applyBtn'),
+    presetBtn: document.getElementById('presetBtn'),
+    plot: document.getElementById('plot'),
+    sigmaGeneral: document.getElementById('sigmaGeneral'),
+    sigmaExpanded: document.getElementById('sigmaExpanded'),
+    metricDx: document.getElementById('metricDx'),
+    metricApprox: document.getElementById('metricApprox'),
+    metricExact: document.getElementById('metricExact'),
+    metricError: document.getElementById('metricError'),
+    metricAverage: document.getElementById('metricAverage'),
+    metricLength: document.getElementById('metricLength'),
+    riemannFeedback: document.getElementById('riemannFeedback'),
+    integralBlock: document.getElementById('integralBlock'),
+    averageBlock: document.getElementById('averageBlock'),
+    averageFeedback: document.getElementById('averageFeedback'),
+    specialSelect: document.getElementById('specialSelect'),
+    specialN: document.getElementById('specialN'),
+    specialNValue: document.getElementById('specialNValue'),
+    specialFormula: document.getElementById('specialFormula'),
+    specialSigma: document.getElementById('specialSigma'),
+    specialClosed: document.getElementById('specialClosed'),
+    specialValue: document.getElementById('specialValue'),
+    challengeText: document.getElementById('challengeText'),
+    challengeFeedback: document.getElementById('challengeFeedback'),
+    newChallenge: document.getElementById('newChallenge'),
+    challengeButtons: [...document.querySelectorAll('[data-answer]')]
+  };
+
+  let currentChallenge = null;
+
+  function fmt(num, digits = 4) {
+    if (!Number.isFinite(num)) return '—';
+    const abs = Math.abs(num);
+    if ((abs >= 10000 || (abs > 0 && abs < 0.001))) return num.toExponential(2);
+    return Number(num).toFixed(digits).replace(/\.0+$/,'').replace(/(\.[0-9]*[1-9])0+$/,'$1');
+  }
+
+  function validateInputs() {
+    let a = parseFloat(els.aInput.value);
+    let b = parseFloat(els.bInput.value);
+    if (!Number.isFinite(a)) a = 0;
+    if (!Number.isFinite(b)) b = a + 1;
+    if (a === b) b = a + 1;
+    if (a > b) [a, b] = [b, a];
+    els.aInput.value = fmt(a, 2);
+    els.bInput.value = fmt(b, 2);
+    return { a, b };
+  }
+
+  function samplePoint(a, dx, i, method) {
+    if (method === 'left') return a + i * dx;
+    if (method === 'right') return a + (i + 1) * dx;
+    return a + (i + 0.5) * dx;
+  }
+
+  function pointFormula(method) {
+    if (method === 'left') return 'x_i* = a + (i-1)Δx';
+    if (method === 'right') return 'x_i* = a + iΔx';
+    return 'x_i* = a + (i-1/2)Δx';
+  }
+
+  function buildRiemannData() {
+    const key = els.funcSelect.value;
+    const def = functions[key];
+    const { a, b } = validateInputs();
+    const n = parseInt(els.nRange.value, 10);
+    const method = els.methodSelect.value;
+    const dx = (b - a) / n;
+    const rects = [];
+    let approx = 0;
+    for (let i = 0; i < n; i++) {
+      const x0 = a + i * dx;
+      const x1 = x0 + dx;
+      const xs = samplePoint(a, dx, i, method);
+      const h = def.f(xs);
+      approx += h * dx;
+      rects.push({ x0, x1, xs, h });
+    }
+    const exact = def.F(b) - def.F(a);
+    const avg = exact / (b - a);
+    return { key, def, a, b, n, method, dx, rects, approx, exact, avg, error: Math.abs(exact - approx) };
+  }
+
+  function drawPlot(data) {
+    const ctx = els.plot.getContext('2d');
+    const canvas = els.plot;
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = { l: 62, r: 22, t: 24, b: 48 };
+    const xs = [];
+    const ys = [];
+    const steps = 500;
+    for (let i = 0; i <= steps; i++) {
+      const x = data.a + (i / steps) * (data.b - data.a);
+      xs.push(x);
+      ys.push(data.def.f(x));
+    }
+    ys.push(0, data.avg);
+    data.rects.forEach(r => ys.push(r.h));
+    let yMin = Math.min(...ys);
+    let yMax = Math.max(...ys);
+    if (yMin === yMax) { yMin -= 1; yMax += 1; }
+    const yPad = (yMax - yMin) * 0.12 || 1;
+    yMin -= yPad;
+    yMax += yPad;
+
+    const tx = x => pad.l + ((x - data.a) / (data.b - data.a)) * (w - pad.l - pad.r);
+    const ty = y => h - pad.b - ((y - yMin) / (yMax - yMin)) * (h - pad.t - pad.b);
+
+    // grid
+    ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= 6; i++) {
+      const gy = pad.t + (i / 6) * (h - pad.t - pad.b);
+      ctx.moveTo(pad.l, gy);
+      ctx.lineTo(w - pad.r, gy);
+    }
+    for (let i = 0; i <= 8; i++) {
+      const gx = pad.l + (i / 8) * (w - pad.l - pad.r);
+      ctx.moveTo(gx, pad.t);
+      ctx.lineTo(gx, h - pad.b);
+    }
+    ctx.stroke();
+
+    // axes
+    ctx.strokeStyle = 'rgba(100,116,139,0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (data.a <= 0 && data.b >= 0) {
+      const x0 = tx(0);
+      ctx.moveTo(x0, pad.t);
+      ctx.lineTo(x0, h - pad.b);
+    }
+    if (yMin <= 0 && yMax >= 0) {
+      const y0 = ty(0);
+      ctx.moveTo(pad.l, y0);
+      ctx.lineTo(w - pad.r, y0);
+    }
+    ctx.stroke();
+
+    // rectangles
+    data.rects.forEach((r, idx) => {
+      const x = tx(r.x0);
+      const width = tx(r.x1) - tx(r.x0);
+      const y0 = ty(0);
+      const yh = ty(r.h);
+      ctx.fillStyle = 'rgba(245,158,11,0.22)';
+      ctx.strokeStyle = 'rgba(245,158,11,0.7)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.rect(x, Math.min(y0, yh), width, Math.abs(y0 - yh));
+      ctx.fill();
+      ctx.stroke();
+      if (idx < 14) {
+        ctx.fillStyle = 'rgba(245,158,11,0.85)';
+        ctx.beginPath();
+        ctx.arc(tx(r.xs), yh, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    // average line
+    ctx.strokeStyle = 'rgba(56,189,248,0.95)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8,6]);
+    ctx.beginPath();
+    ctx.moveTo(pad.l, ty(data.avg));
+    ctx.lineTo(w - pad.r, ty(data.avg));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // function
+    ctx.strokeStyle = 'rgba(74,222,128,0.95)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    xs.forEach((x, i) => {
+      const px = tx(x);
+      const py = ty(data.def.f(x));
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    // labels
+    ctx.fillStyle = 'rgba(226,232,240,0.9)';
+    ctx.font = '12px system-ui';
+    for (let i = 0; i <= 6; i++) {
+      const y = yMin + (1 - i / 6) * (yMax - yMin);
+      ctx.fillText(fmt(y, 2), 8, pad.t + (i / 6) * (h - pad.t - pad.b) + 4);
+    }
+    for (let i = 0; i <= 8; i++) {
+      const x = data.a + (i / 8) * (data.b - data.a);
+      const px = pad.l + (i / 8) * (w - pad.l - pad.r);
+      ctx.fillText(fmt(x, 2), px - 10, h - 18);
+    }
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillText('f_prom', w - 78, ty(data.avg) - 8);
+  }
+
+  function sigmaDisplay(data) {
+    const sumBase = `Σ_{i=1}^{${data.n}} f(x_i*)·Δx`;
+    const xStar = pointFormula(data.method);
+    els.sigmaGeneral.innerHTML = `
+      <strong>${data.def.label}</strong><br>
+      Δx = (b-a)/n = (${fmt(data.b,2)} - ${fmt(data.a,2)})/${data.n} = ${fmt(data.dx,4)}<br>
+      ${xStar}<br>
+      S_${data.method === 'left' ? 'izq' : data.method === 'right' ? 'der' : 'pm'} = ${sumBase}`;
+
+    const previewTerms = data.rects.slice(0, Math.min(data.rects.length, 5)).map(r => `${fmt(data.def.f(r.xs),3)}·${fmt(data.dx,3)}`);
+    const expanded = previewTerms.join(' + ') + (data.rects.length > 5 ? ' + …' : '');
+    els.sigmaExpanded.innerHTML = `
+      <strong>Vista numérica de la suma:</strong><br>
+      ${expanded || '—'}<br>
+      <span class="muted">${data.def.sigmaHint}</span>`;
+  }
+
+  function feedbackText(data) {
+    const left = computeApproxForMethod(data, 'left');
+    const right = computeApproxForMethod(data, 'right');
+    const mid = computeApproxForMethod(data, 'mid');
+    const bestMethod = [
+      ['izquierda', Math.abs(left - data.exact)],
+      ['derecha', Math.abs(right - data.exact)],
+      ['punto medio', Math.abs(mid - data.exact)]
+    ].sort((a,b) => a[1]-b[1])[0][0];
+
+    const direction = data.approx > data.exact ? 'sobreestima' : data.approx < data.exact ? 'subestima' : 'coincide exactamente con';
+    els.riemannFeedback.className = 'feedback ' + (data.error < 0.02 ? 'ok' : data.error < 0.25 ? 'info' : 'warn');
+    els.riemannFeedback.innerHTML = `
+      <span class="pill">Lectura conceptual</span><br>
+      Con <span class="mono">n = ${data.n}</span>, la suma por <strong>${data.method === 'left' ? 'extremos izquierdos' : data.method === 'right' ? 'extremos derechos' : 'puntos medios'}</strong> ${direction} el valor exacto de la integral en este intervalo. <br>
+      Para esta configuración, el método más cercano al valor exacto es <strong>${bestMethod}</strong>.<br>
+      <span class="muted">Prueba cambiar el tipo de muestreo y observa cómo varía el error.</span>`;
+  }
+
+  function computeApproxForMethod(data, method) {
+    const dx = data.dx;
+    let sum = 0;
+    for (let i = 0; i < data.n; i++) {
+      const xs = samplePoint(data.a, dx, i, method);
+      sum += data.def.f(xs) * dx;
+    }
+    return sum;
+  }
+
+  function updateMetrics(data) {
+    els.metricDx.textContent = fmt(data.dx, 4);
+    els.metricApprox.textContent = fmt(data.approx, 6);
+    els.metricExact.textContent = fmt(data.exact, 6);
+    els.metricError.textContent = fmt(data.error, 6);
+    els.metricAverage.textContent = fmt(data.avg, 6);
+    els.metricLength.textContent = fmt(data.b - data.a, 4);
+
+    els.integralBlock.innerHTML = `
+      ∫<sub>${fmt(data.a,2)}</sub><sup>${fmt(data.b,2)}</sup> ${data.def.label.replace('f(x) = ','')} dx ≈ ${fmt(data.approx,6)}<br>
+      Valor exacto: F(${fmt(data.b,2)}) - F(${fmt(data.a,2)}) = ${fmt(data.exact,6)}<br>
+      Definición: ∫<sub>a</sub><sup>b</sup> f(x) dx = lim<sub>n→∞</sub> Σ f(x_i*)Δx`;
+
+    els.averageBlock.innerHTML = `
+      f<sub>prom</sub> = (1 / (b-a)) · ∫<sub>${fmt(data.a,2)}</sub><sup>${fmt(data.b,2)}</sup> f(x) dx<br>
+      f<sub>prom</sub> = (1 / ${fmt(data.b - data.a,4)}) · ${fmt(data.exact,6)} = ${fmt(data.avg,6)}`;
+
+    els.averageFeedback.className = 'feedback info';
+    els.averageFeedback.innerHTML = `
+      El valor promedio es la altura de una recta horizontal que produce la misma área neta que la función sobre el intervalo.<br>
+      En esta simulación, esa altura es <strong>${fmt(data.avg,6)}</strong> y se muestra con la línea azul del gráfico.`;
+  }
+
+  function updateSpecialSums() {
+    const type = els.specialSelect.value;
+    const n = parseInt(els.specialN.value, 10);
+    els.specialNValue.textContent = n;
+    let sigma = '', closed = '', value = 0, note = '';
+    if (type === 'one') {
+      sigma = `Σ_{i=1}^{${n}} 1`;
+      closed = 'n';
+      value = n;
+      note = 'Útil cuando aparece una constante en cada rectángulo.';
+    } else if (type === 'i') {
+      sigma = `Σ_{i=1}^{${n}} i`;
+      closed = 'n(n+1)/2';
+      value = n * (n + 1) / 2;
+      note = 'Aparece al desarrollar sumas lineales.';
+    } else if (type === 'i2') {
+      sigma = `Σ_{i=1}^{${n}} i²`;
+      closed = 'n(n+1)(2n+1)/6';
+      value = n * (n + 1) * (2 * n + 1) / 6;
+      note = 'Es la más conocida al derivar una suma de Riemann para x².';
+    } else {
+      sigma = `Σ_{i=1}^{${n}} i³`;
+      closed = '[n(n+1)/2]²';
+      value = ((n * (n + 1)) / 2) ** 2;
+      note = 'Permite simplificar expresiones cúbicas en notación sigma.';
+    }
+    els.specialSigma.textContent = sigma;
+    els.specialClosed.textContent = closed;
+    els.specialValue.textContent = fmt(value, 0);
+    els.specialFormula.innerHTML = `<strong>Relación didáctica</strong><br>${sigma} = ${closed}. <span class="muted">${note}</span>`;
+  }
+
+  function loadSuggestedInterval() {
+    const def = functions[els.funcSelect.value];
+    els.aInput.value = def.defaultA;
+    els.bInput.value = def.defaultB;
+    update();
+  }
+
+  function buildChallenge() {
+    const data = buildRiemannData();
+    const results = {
+      left: Math.abs(computeApproxForMethod(data, 'left') - data.exact),
+      right: Math.abs(computeApproxForMethod(data, 'right') - data.exact),
+      mid: Math.abs(computeApproxForMethod(data, 'mid') - data.exact)
+    };
+    const best = Object.entries(results).sort((a,b) => a[1] - b[1])[0][0];
+    currentChallenge = { best, data };
+    els.challengeText.innerHTML = `
+      Para <strong>${data.def.label}</strong> en <strong>[${fmt(data.a,2)}, ${fmt(data.b,2)}]</strong> con <strong>n = ${data.n}</strong>, ¿qué método produce la aproximación más cercana al valor exacto?`;
+    els.challengeFeedback.className = 'feedback info';
+    els.challengeFeedback.innerHTML = 'Selecciona una opción y compara tu intuición con el cálculo numérico.';
+  }
+
+  function answerChallenge(answer) {
+    if (!currentChallenge) return;
+    const ok = answer === currentChallenge.best;
+    els.challengeFeedback.className = 'feedback ' + (ok ? 'ok' : 'warn');
+    const names = { left: 'izquierda', right: 'derecha', mid: 'punto medio' };
+    els.challengeFeedback.innerHTML = ok
+      ? `Correcto. En esta configuración, el método de <strong>${names[answer]}</strong> tiene el menor error numérico.`
+      : `No fue la mejor opción en este caso. La aproximación más cercana al valor exacto es <strong>${names[currentChallenge.best]}</strong>.`;  
+  }
+
+  function update() {
+    els.nValue.textContent = els.nRange.value;
+    const data = buildRiemannData();
+    drawPlot(data);
+    sigmaDisplay(data);
+    feedbackText(data);
+    updateMetrics(data);
+    buildChallenge();
+  }
+
+  els.applyBtn.addEventListener('click', update);
+  els.presetBtn.addEventListener('click', loadSuggestedInterval);
+  els.funcSelect.addEventListener('change', loadSuggestedInterval);
+  els.nRange.addEventListener('input', () => { els.nValue.textContent = els.nRange.value; update(); });
+  els.methodSelect.addEventListener('change', update);
+  els.aInput.addEventListener('change', update);
+  els.bInput.addEventListener('change', update);
+  els.specialSelect.addEventListener('change', updateSpecialSums);
+  els.specialN.addEventListener('input', updateSpecialSums);
+  els.newChallenge.addEventListener('click', buildChallenge);
+  els.challengeButtons.forEach(btn => btn.addEventListener('click', () => answerChallenge(btn.dataset.answer)));
+
+  updateSpecialSums();
+  update();
+})();
+</script>
+</body>
+</html>
